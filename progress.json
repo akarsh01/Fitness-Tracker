@@ -1,0 +1,40 @@
+{
+  "profile": {
+    "name": "Athlete",
+    "startWeight": 85,
+    "heightCm": 177.8,
+    "age": 29,
+    "programStart": null,
+    "targetWeight": 83,
+    "targetBodyFat": 11
+  },
+  "weightLog": [
+    {
+      "id": 1776786558812,
+      "date": "2026-04-21",
+      "weight": 85.6,
+      "bmi": 27.1,
+      "notes": ""
+    }
+  ],
+  "workoutLog": [
+    {
+      "id": 1776786404502,
+      "date": "2026-04-21",
+      "day": "TUE",
+      "exercises": [
+        "Deadlift",
+        null,
+        null,
+        null,
+        null,
+        "Barbell Curl",
+        "Hammer Curl"
+      ],
+      "duration": "6060",
+      "notes": "",
+      "completedAt": "2026-04-21T15:46:44.502Z"
+    }
+  ],
+  "notes": []
+}

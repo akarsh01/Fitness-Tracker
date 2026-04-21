@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRON LOG — 6-Month Fitness Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,700;1,300;1,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent: #E8FF3B;
+  --red: #FF5252;
+  --teal: #4ECDC4;
+  --purple: #A78BFA;
+  --dark: #0A0A0A;
+  --card: #131313;
+  --card2: #1A1A1A;
+  --border: #262626;
+  --muted: #666;
+  --text: #E8E8E8;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --font-serif: 'Fraunces', serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--dark);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  min-height: 100vh;
+}
+
+/* ===== LAYOUT ===== */
+.shell { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 220px; min-width: 220px; background: #080808;
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; height: 100vh; z-index: 200;
+  overflow-y: auto;
+}
+.main { margin-left: 220px; flex: 1; min-width: 0; }
+.page { display: none; padding: 32px 28px; max-width: 960px; }
+.page.active { display: block; }
+
+/* ===== SIDEBAR ===== */
+.logo {
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-title {
+  font-family: var(--font-display);
+  font-size: 28px; letter-spacing: 2px;
+  color: var(--accent); line-height: 1;
+}
+.logo-sub { font-size: 10px; color: var(--muted); letter-spacing: 3px; margin-top: 4px; }
+.nav { padding: 16px 0; flex: 1; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 20px; cursor: pointer;
+  color: var(--muted); font-size: 11px; letter-spacing: 2px;
+  border-left: 3px solid transparent; transition: all .2s;
+  user-select: none;
+}
+.nav-item:hover { color: var(--text); background: rgba(255,255,255,.03); }
+.nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(232,255,59,.04); }
+.nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+.sidebar-stats {
+  padding: 16px 20px; border-top: 1px solid var(--border);
+  font-size: 10px; color: var(--muted);
+}
+.sidebar-stat { margin-bottom: 10px; }
+.sidebar-stat-val { font-size: 18px; font-family: var(--font-display); color: var(--text); }
+.sidebar-stat-label { letter-spacing: 2px; margin-top: 1px; }
+
+/* ===== HEADERS ===== */
+.page-header { margin-bottom: 28px; }
+.page-title { font-family: var(--font-display); font-size: 42px; letter-spacing: 2px; color: var(--text); line-height: 1; }
+.page-sub { font-size: 11px; color: var(--muted); letter-spacing: 2px; margin-top: 6px; }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 4px; padding: 20px;
+}
+.card-label { font-size: 10px; letter-spacing: 3px; color: var(--muted); margin-bottom: 12px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+/* ===== STAT BOXES ===== */
+.stat-box {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 4px; padding: 16px; text-align: center;
+}
+.stat-box.accent { border-top: 3px solid var(--accent); }
+.stat-box.teal { border-top: 3px solid var(--teal); }
+.stat-box.red { border-top: 3px solid var(--red); }
+.stat-box.purple { border-top: 3px solid var(--purple); }
+.stat-val { font-family: var(--font-display); font-size: 32px; line-height: 1; }
+.stat-val.accent { color: var(--accent); }
+.stat-val.teal { color: var(--teal); }
+.stat-val.red { color: var(--red); }
+.stat-val.purple { color: var(--purple); }
+.stat-label { font-size: 10px; color: var(--muted); letter-spacing: 2px; margin-top: 4px; }
+.stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* ===== FORMS ===== */
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 10px; letter-spacing: 2px; color: var(--muted); margin-bottom: 6px; display: block; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; background: #0d0d0d; border: 1px solid var(--border);
+  color: var(--text); font-family: var(--font-mono); font-size: 13px;
+  padding: 10px 12px; border-radius: 3px; outline: none;
+  transition: border-color .2s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-select option { background: #111; }
+.form-textarea { resize: vertical; min-height: 72px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  padding: 10px 20px; cursor: pointer; border: none;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 2px;
+  border-radius: 3px; transition: all .2s; font-weight: 500;
+}
+.btn-accent { background: var(--accent); color: #000; }
+.btn-accent:hover { background: #d4e834; }
+.btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+.btn-ghost:hover { border-color: var(--text); color: var(--text); }
+.btn-red { background: transparent; border: 1px solid #333; color: var(--muted); font-size: 11px; padding: 6px 12px; }
+.btn-red:hover { border-color: var(--red); color: var(--red); }
+.btn-sm { padding: 6px 14px; font-size: 10px; }
+.btn-full { width: 100%; }
+
+/* ===== BADGES ===== */
+.badge {
+  display: inline-block; padding: 3px 10px; border-radius: 2px;
+  font-size: 10px; letter-spacing: 2px; font-weight: 500;
+}
+.badge-accent { background: rgba(232,255,59,.15); color: var(--accent); }
+.badge-teal { background: rgba(78,205,196,.15); color: var(--teal); }
+.badge-red { background: rgba(255,82,82,.15); color: var(--red); }
+.badge-muted { background: rgba(255,255,255,.06); color: var(--muted); }
+
+/* ===== TABLE ===== */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  font-size: 10px; letter-spacing: 2px; color: var(--muted);
+  text-align: left; padding: 10px 14px;
+  border-bottom: 1px solid var(--border); font-weight: 500;
+}
+td { padding: 12px 14px; border-bottom: 1px solid #1a1a1a; font-size: 13px; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,.02); }
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar-wrap { background: #1a1a1a; border-radius: 2px; height: 6px; overflow: hidden; }
+.progress-bar-fill { height: 100%; border-radius: 2px; transition: width .6s ease; }
+
+/* ===== CHART ===== */
+.chart-wrap { position: relative; height: 180px; padding-bottom: 24px; }
+.chart-canvas { width: 100% !important; height: 100% !important; }
+
+/* ===== WORKOUT CHECKER ===== */
+.day-selector {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px;
+}
+.day-btn {
+  padding: 8px 14px; font-family: var(--font-mono); font-size: 11px;
+  letter-spacing: 2px; border: 1px solid var(--border); background: var(--card);
+  color: var(--muted); cursor: pointer; border-radius: 3px; transition: all .2s;
+}
+.day-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 700; }
+.day-btn.done { border-color: var(--teal); color: var(--teal); }
+
+.exercise-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-bottom: 1px solid #1a1a1a;
+  cursor: pointer; transition: background .15s;
+}
+.exercise-item:last-child { border-bottom: none; }
+.exercise-item:hover { background: rgba(255,255,255,.02); }
+.exercise-item.checked { background: rgba(78,205,196,.04); }
+.exercise-check {
+  width: 20px; height: 20px; border: 2px solid var(--border);
+  border-radius: 3px; flex-shrink: 0; display: flex; align-items: center;
+  justify-content: center; transition: all .2s;
+}
+.exercise-item.checked .exercise-check { background: var(--teal); border-color: var(--teal); }
+.exercise-check-mark { color: #000; font-size: 12px; display: none; }
+.exercise-item.checked .exercise-check-mark { display: block; }
+.exercise-name { flex: 1; font-size: 13px; }
+.exercise-item.checked .exercise-name { color: var(--muted); text-decoration: line-through; }
+.exercise-meta { font-size: 11px; color: var(--muted); text-align: right; }
+
+/* ===== BMI GAUGE ===== */
+.bmi-gauge {
+  display: flex; align-items: center; gap: 20px;
+  padding: 16px 0; margin: 12px 0;
+}
+.bmi-num { font-family: var(--font-display); font-size: 56px; line-height: 1; }
+.bmi-scale { flex: 1; }
+.bmi-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 8px 0; }
+.bmi-bar-seg { flex: 1; }
+.bmi-labels { display: flex; justify-content: space-between; font-size: 9px; color: var(--muted); letter-spacing: 1px; }
+.bmi-marker-wrap { position: relative; height: 14px; margin-top: -11px; }
+.bmi-marker {
+  position: absolute; width: 0; height: 0;
+  border-left: 5px solid transparent; border-right: 5px solid transparent;
+  border-bottom: 8px solid var(--accent); transform: translateX(-50%);
+}
+
+/* ===== PHASE TIMELINE ===== */
+.timeline { display: flex; gap: 0; margin: 16px 0; }
+.timeline-phase {
+  flex: 1; padding: 14px 12px; border-right: 2px solid var(--dark);
+  position: relative;
+}
+.timeline-phase:last-child { border-right: none; }
+.timeline-phase.current { outline: 2px solid var(--accent); outline-offset: -2px; }
+.timeline-label { font-size: 9px; letter-spacing: 2px; margin-bottom: 4px; }
+.timeline-name { font-family: var(--font-display); font-size: 16px; }
+.timeline-cal { font-size: 10px; margin-top: 4px; }
+
+/* ===== STREAK ===== */
+.streak-grid { display: flex; flex-wrap: wrap; gap: 4px; padding: 12px 0; }
+.streak-dot {
+  width: 12px; height: 12px; border-radius: 2px; background: #1a1a1a;
+  title: attr(data-date);
+}
+.streak-dot.workout { background: var(--teal); }
+.streak-dot.rest { background: #2a1a1a; }
+.streak-dot.today { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 999;
+  background: var(--accent); color: #000; padding: 12px 20px;
+  border-radius: 4px; font-size: 12px; letter-spacing: 1px; font-weight: 500;
+  transform: translateY(80px); opacity: 0; transition: all .3s;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ===== NOTES ===== */
+.note-item {
+  padding: 12px 14px; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+}
+.note-item:last-child { border-bottom: none; }
+.note-text { font-size: 13px; line-height: 1.6; flex: 1; }
+.note-date { font-size: 10px; color: var(--muted); white-space: nowrap; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+/* ===== DIVIDER ===== */
+.divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+/* ===== PHASE INDICATOR ===== */
+.phase-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 20px; font-size: 11px; letter-spacing: 2px;
+  font-weight: 500; margin-bottom: 8px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .sidebar { width: 200px; min-width: 200px; }
+  .main { margin-left: 200px; }
+  .grid4 { grid-template-columns: 1fr 1fr; }
+  .page { padding: 20px 16px; }
+}
+@media (max-width: 600px) {
+  .sidebar { transform: translateX(-100%); }
+  .main { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-title">IRON LOG</div>
+      <div class="logo-sub">6-MONTH TRACKER</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active" data-page="dashboard"><span class="icon">⚡</span>DASHBOARD</div>
+      <div class="nav-item" data-page="weight"><span class="icon">⚖️</span>WEIGHT & BMI</div>
+      <div class="nav-item" data-page="workout"><span class="icon">🏋️</span>WORKOUT LOG</div>
+      <div class="nav-item" data-page="progress"><span class="icon">📈</span>PROGRESS</div>
+      <div class="nav-item" data-page="plan"><span class="icon">📋</span>PLAN</div>
+      <div class="nav-item" data-page="diet"><span class="icon">🥩</span>DIET</div>
+      <div class="nav-item" data-page="supps"><span class="icon">💊</span>SUPPLEMENTS</div>
+      <div class="nav-item" data-page="notes"><span class="icon">📝</span>NOTES</div>
+      <div class="nav-item" data-page="settings"><span class="icon">⚙️</span>SETTINGS</div>
+    </nav>
+    <div class="sidebar-stats" id="sidebarStats">
+      <div class="sidebar-stat">
+        <div class="sidebar-stat-label">CURRENT WEIGHT</div>
+        <div class="sidebar-stat-val" id="sb-weight">— kg</div>
+      </div>
+      <div class="sidebar-stat">
+        <div class="sidebar-stat-label">CURRENT BMI</div>
+        <div class="sidebar-stat-val" id="sb-bmi">—</div>
+      </div>
+      <div class="sidebar-stat">
+        <div class="sidebar-stat-label">WORKOUTS DONE</div>
+        <div class="sidebar-stat-val" id="sb-workouts">0</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ===== DASHBOARD ===== -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="phase-pill" id="dashPhasePill" style="background:rgba(232,255,59,.1);color:var(--accent)">
+          <span>●</span><span id="dashPhaseLabel">PROGRAM NOT STARTED</span>
+        </div>
+        <div class="page-title">DASHBOARD</div>
+        <div class="page-sub" id="dashDate">TODAY — LOADING...</div>
+      </div>
+
+      <!-- Key stats -->
+      <div class="grid4" style="margin-bottom:16px">
+        <div class="stat-box accent">
+          <div class="stat-val accent" id="d-weight">—</div>
+          <div class="stat-label">WEIGHT (KG)</div>
+          <div class="stat-sub" id="d-weight-delta">Log your weight →</div>
+        </div>
+        <div class="stat-box teal">
+          <div class="stat-val teal" id="d-bmi">—</div>
+          <div class="stat-label">BMI</div>
+          <div class="stat-sub" id="d-bmi-cat">—</div>
+        </div>
+        <div class="stat-box red">
+          <div class="stat-val red" id="d-streak">0</div>
+          <div class="stat-label">DAY STREAK</div>
+          <div class="stat-sub">workouts logged</div>
+        </div>
+        <div class="stat-box purple">
+          <div class="stat-val purple" id="d-week">0/6</div>
+          <div class="stat-label">THIS WEEK</div>
+          <div class="stat-sub">sessions done</div>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-bottom:16px">
+        <!-- Today's workout -->
+        <div class="card">
+          <div class="card-label">TODAY'S SESSION</div>
+          <div id="todayWorkoutBlock">
+            <div style="color:var(--muted);font-size:12px;padding:8px 0">Loading...</div>
+          </div>
+        </div>
+        <!-- Program progress -->
+        <div class="card">
+          <div class="card-label">PROGRAM PROGRESS</div>
+          <div id="programProgressBlock">
+            <div style="color:var(--muted);font-size:12px;padding:8px 0">Start the program in Settings →</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity heatmap -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-label">LAST 60 DAYS — ACTIVITY</div>
+        <div class="streak-grid" id="streakGrid"></div>
+        <div style="display:flex;gap:16px;margin-top:8px;font-size:10px;color:var(--muted)">
+          <span><span style="display:inline-block;width:10px;height:10px;background:var(--teal);border-radius:2px;margin-right:4px"></span>WORKOUT</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#1a1a1a;border-radius:2px;margin-right:4px"></span>REST / MISSED</span>
+        </div>
+      </div>
+
+      <!-- Weight mini chart -->
+      <div class="card">
+        <div class="card-label" style="margin-bottom:8px">WEIGHT TREND</div>
+        <canvas id="miniWeightChart" style="height:120px;width:100%"></canvas>
+        <div style="text-align:center;color:var(--muted);font-size:11px;margin-top:4px" id="miniChartEmpty">No weight data yet — log your first entry →</div>
+      </div>
+    </section>
+
+    <!-- ===== WEIGHT & BMI ===== -->
+    <section class="page" id="page-weight">
+      <div class="page-header">
+        <div class="page-title">WEIGHT & BMI</div>
+        <div class="page-sub">LOG YOUR WEIGHT — UPDATED DAILY</div>
+      </div>
+
+      <div class="grid2" style="margin-bottom:20px;align-items:start">
+        <!-- Log form -->
+        <div class="card">
+          <div class="card-label">LOG WEIGHT</div>
+          <div class="form-group">
+            <label class="form-label">DATE</label>
+            <input type="date" class="form-input" id="wDate">
+          </div>
+          <div class="form-group">
+            <label class="form-label">WEIGHT (KG)</label>
+            <input type="number" class="form-input" id="wWeight" placeholder="e.g. 84.5" step="0.1" min="40" max="200">
+          </div>
+          <div class="form-group">
+            <label class="form-label">NOTES (OPTIONAL)</label>
+            <input type="text" class="form-input" id="wNotes" placeholder="Feeling bloated, post-cheat day...">
+          </div>
+          <!-- Live BMI preview -->
+          <div class="bmi-gauge" id="bmiPreview" style="display:none">
+            <div>
+              <div style="font-size:10px;color:var(--muted);letter-spacing:2px">BMI</div>
+              <div class="bmi-num" id="bmiNum" style="color:var(--accent)">—</div>
+              <div style="font-size:11px;color:var(--muted)" id="bmiCat">—</div>
+            </div>
+            <div class="bmi-scale">
+              <div class="bmi-bar">
+                <div class="bmi-bar-seg" style="background:#60A5FA;flex:2"></div>
+                <div class="bmi-bar-seg" style="background:#4ECDC4;flex:2.5"></div>
+                <div class="bmi-bar-seg" style="background:#E8FF3B;flex:2.5"></div>
+                <div class="bmi-bar-seg" style="background:#FF9F40;flex:2.5"></div>
+                <div class="bmi-bar-seg" style="background:#FF5252;flex:2.5"></div>
+              </div>
+              <div class="bmi-marker-wrap"><div class="bmi-marker" id="bmiMarker" style="left:0%"></div></div>
+              <div class="bmi-labels">
+                <span>16</span><span>18.5</span><span>25</span><span>30</span><span>35</span><span>40</span>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-accent btn-full" onclick="logWeight()">LOG WEIGHT</button>
+        </div>
+        <!-- Current stats -->
+        <div>
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-label">CURRENT STATS</div>
+            <div id="currentWeightStats" style="color:var(--muted);font-size:12px">No entries yet.</div>
+          </div>
+          <div class="card">
+            <div class="card-label">CHANGE FROM START</div>
+            <div id="weightChange" style="color:var(--muted);font-size:12px">Log at least 2 entries to see trend.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weight log table -->
+      <div class="card">
+        <div class="card-label">WEIGHT HISTORY</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>DATE</th><th>WEIGHT</th><th>BMI</th><th>CATEGORY</th><th>NOTES</th><th></th></tr>
+            </thead>
+            <tbody id="weightTable"><tr><td colspan="6" style="color:var(--muted);text-align:center;padding:24px">No entries yet</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== WORKOUT LOG ===== -->
+    <section class="page" id="page-workout">
+      <div class="page-header">
+        <div class="page-title">WORKOUT LOG</div>
+        <div class="page-sub">PPL × 2 — CHECK OFF TODAY'S SESSION</div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-label">SELECT DAY</div>
+        <div class="day-selector" id="daySelectorBtns"></div>
+        <div id="workoutDayMeta" style="margin-bottom:16px"></div>
+        <div id="exerciseList"></div>
+        <hr class="divider">
+        <div class="form-row" style="margin-bottom:12px">
+          <div class="form-group" style="margin:0">
+            <label class="form-label">DATE</label>
+            <input type="date" class="form-input" id="wkDate">
+          </div>
+          <div class="form-group" style="margin:0">
+            <label class="form-label">DURATION (MIN)</label>
+            <input type="number" class="form-input" id="wkDuration" value="60" min="10" max="180">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">SESSION NOTES</label>
+          <textarea class="form-textarea" id="wkNotes" placeholder="PRs hit, energy levels, any issues..."></textarea>
+        </div>
+        <button class="btn btn-accent" onclick="logWorkout()">SAVE SESSION</button>
+      </div>
+
+      <!-- Workout history -->
+      <div class="card">
+        <div class="card-label">RECENT SESSIONS</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>DATE</th><th>DAY</th><th>EXERCISES</th><th>DURATION</th><th>NOTES</th></tr>
+            </thead>
+            <tbody id="workoutTable"><tr><td colspan="5" style="color:var(--muted);text-align:center;padding:24px">No sessions logged yet</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PROGRESS ===== -->
+    <section class="page" id="page-progress">
+      <div class="page-header">
+        <div class="page-title">PROGRESS</div>
+        <div class="page-sub">TRACK YOUR TRANSFORMATION</div>
+      </div>
+      <div class="grid2" style="margin-bottom:16px">
+        <div class="card">
+          <div class="card-label">WEIGHT OVER TIME</div>
+          <div style="position:relative;height:200px"><canvas id="weightChart"></canvas></div>
+          <div id="weightChartEmpty" style="text-align:center;color:var(--muted);font-size:11px;margin-top:8px">Log at least 2 weight entries to see chart</div>
+        </div>
+        <div class="card">
+          <div class="card-label">BMI OVER TIME</div>
+          <div style="position:relative;height:200px"><canvas id="bmiChart"></canvas></div>
+          <div id="bmiChartEmpty" style="text-align:center;color:var(--muted);font-size:11px;margin-top:8px">Log at least 2 weight entries to see chart</div>
+        </div>
+      </div>
+      <div class="grid2" style="margin-bottom:16px">
+        <div class="card">
+          <div class="card-label">WORKOUT FREQUENCY (WEEKLY)</div>
+          <div style="position:relative;height:160px"><canvas id="workoutFreqChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-label">MILESTONES</div>
+          <div id="milestonesBlock" style="font-size:12px;color:var(--muted)">Loading...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PLAN ===== -->
+    <section class="page" id="page-plan">
+      <div class="page-header">
+        <div class="page-title">6-MONTH PLAN</div>
+        <div class="page-sub">YOUR COMPLETE ROADMAP</div>
+      </div>
+
+      <div class="timeline" style="margin-bottom:20px">
+        <div class="timeline-phase" style="background:#0d1a1a" id="tp1">
+          <div class="timeline-label" style="color:var(--teal)">MONTH 1–2</div>
+          <div class="timeline-name" style="color:var(--teal)">FOUNDATION</div>
+          <div class="timeline-cal" style="color:var(--muted)">3,000 kcal · Lean Bulk</div>
+        </div>
+        <div class="timeline-phase" style="background:#1a0d0d" id="tp2">
+          <div class="timeline-label" style="color:var(--red)">MONTH 3–4</div>
+          <div class="timeline-name" style="color:var(--red)">HYPERTROPHY</div>
+          <div class="timeline-cal" style="color:var(--muted)">3,200 kcal · Bulk+</div>
+        </div>
+        <div class="timeline-phase" style="background:#1a1a0d" id="tp3">
+          <div class="timeline-label" style="color:var(--accent)">MONTH 5–6</div>
+          <div class="timeline-name" style="color:var(--accent)">SHRED</div>
+          <div class="timeline-cal" style="color:var(--muted)">2,400 kcal · Cut</div>
+        </div>
+      </div>
+
+      <!-- PPL Split -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-label">PPL × 2 SPLIT</div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:8px">
+          <div style="background:#FF5252;color:#000;text-align:center;padding:8px 4px;border-radius:3px;font-size:10px;letter-spacing:1px;font-weight:700">MON<br>PUSH</div>
+          <div style="background:#4ECDC4;color:#000;text-align:center;padding:8px 4px;border-radius:3px;font-size:10px;letter-spacing:1px;font-weight:700">TUE<br>PULL</div>
+          <div style="background:#A78BFA;color:#000;text-align:center;padding:8px 4px;border-radius:3px;font-size:10px;letter-spacing:1px;font-weight:700">WED<br>LEGS</div>
+          <div style="background:#333;color:#888;text-align:center;padding:8px 4px;border-radius:3px;font-size:10px;letter-spacing:1px">THU<br>REST</div>
+          <div style="background:#FF5252;color:#000;text-align:center;padding:8px 4px;border-radius:3px;font-size:10px;letter-spacing:1px;font-weight:700">FRI<br>PUSH</div>
+          <div style="background:#4ECDC4;color:#000;text-align:center;padding:8px 4px;border-radius:3px;font-size:10px;letter-spacing:1px;font-weight:700">SAT<br>PULL</div>
+          <div style="background:#A78BFA;color:#000;text-align:center;padding:8px 4px;border-radius:3px;font-size:10px;letter-spacing:1px;font-weight:700">SUN<br>LEGS+ABS</div>
+        </div>
+      </div>
+
+      <!-- Workout detail per day (accordion) -->
+      <div id="planWorkoutAccordion"></div>
+    </section>
+
+    <!-- ===== DIET ===== -->
+    <section class="page" id="page-diet">
+      <div class="page-header">
+        <div class="page-title">DIET PLAN</div>
+        <div class="page-sub">NON-VEG · HIGH PROTEIN · 6 MEALS/DAY</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:20px">
+        <button class="btn btn-accent btn-sm" onclick="switchMealPhase('bulk')">BULK PHASE (M1–4)</button>
+        <button class="btn btn-ghost btn-sm" id="shredBtn" onclick="switchMealPhase('shred')">SHRED PHASE (M5–6)</button>
+      </div>
+      <div id="mealPlanContent"></div>
+    </section>
+
+    <!-- ===== SUPPLEMENTS ===== -->
+    <section class="page" id="page-supps">
+      <div class="page-header">
+        <div class="page-title">SUPPLEMENTS</div>
+        <div class="page-sub">RESEARCH-BACKED STACK</div>
+      </div>
+      <div id="suppContent"></div>
+    </section>
+
+    <!-- ===== NOTES ===== -->
+    <section class="page" id="page-notes">
+      <div class="page-header">
+        <div class="page-title">NOTES</div>
+        <div class="page-sub">JOURNAL YOUR JOURNEY</div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-label">ADD NOTE</div>
+        <div class="form-group">
+          <textarea class="form-textarea" id="noteText" placeholder="PRs, how you felt, body changes, motivation..."></textarea>
+        </div>
+        <button class="btn btn-accent" onclick="addNote()">ADD NOTE</button>
+      </div>
+      <div class="card">
+        <div class="card-label">JOURNAL</div>
+        <div id="notesList"><div style="color:var(--muted);padding:16px;text-align:center">No notes yet</div></div>
+      </div>
+    </section>
+
+    <!-- ===== SETTINGS ===== -->
+    <section class="page" id="page-settings">
+      <div class="page-header">
+        <div class="page-title">SETTINGS</div>
+        <div class="page-sub">YOUR PROFILE</div>
+      </div>
+      <div class="card" style="max-width:500px">
+        <div class="card-label">PROFILE</div>
+        <div class="form-group">
+          <label class="form-label">NAME</label>
+          <input type="text" class="form-input" id="sName" placeholder="Your name">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">HEIGHT (CM)</label>
+            <input type="number" class="form-input" id="sHeight" value="177.8" step="0.1">
+          </div>
+          <div class="form-group">
+            <label class="form-label">AGE</label>
+            <input type="number" class="form-input" id="sAge" value="29">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">START WEIGHT (KG)</label>
+            <input type="number" class="form-input" id="sStartWeight" value="85" step="0.1">
+          </div>
+          <div class="form-group">
+            <label class="form-label">TARGET WEIGHT (KG)</label>
+            <input type="number" class="form-input" id="sTargetWeight" value="83" step="0.1">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">PROGRAM START DATE</label>
+          <input type="date" class="form-input" id="sProgramStart">
+        </div>
+        <button class="btn btn-accent" onclick="saveSettings()">SAVE SETTINGS</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<script>
+const API = 'http://localhost:3000/api';
+let appData = null;
+let activeWorkoutDay = 0;
+let checkedExercises = {};
+let weightChart = null, bmiChart = null, freqChart = null, miniChart = null;
+let activeMealPhase = 'bulk';
+
+// ===== WORKOUT DATA =====
+const WORKOUT_DAYS = [
+  { day: 'MON', name: 'PUSH', tag: 'Chest · Shoulders · Triceps', color: '#FF5252',
+    exercises: [
+      { name: 'Barbell Bench Press', sets: '4', reps: '6–8' },
+      { name: 'Incline Dumbbell Press', sets: '4', reps: '8–10' },
+      { name: 'Cable Fly / Pec Deck', sets: '3', reps: '12–15' },
+      { name: 'Seated DB Shoulder Press', sets: '4', reps: '8–10' },
+      { name: 'Lateral Raises', sets: '4', reps: '15–20' },
+      { name: 'Tricep Pushdowns (rope)', sets: '3', reps: '12–15' },
+      { name: 'Overhead Tricep Extension', sets: '3', reps: '12–15' },
+    ]},
+  { day: 'TUE', name: 'PULL', tag: 'Back · Biceps · Rear Delts', color: '#4ECDC4',
+    exercises: [
+      { name: 'Deadlift', sets: '4', reps: '5–6' },
+      { name: 'Weighted Pull-Ups / Lat Pulldown', sets: '4', reps: '6–10' },
+      { name: 'Barbell Bent-Over Row', sets: '4', reps: '8–10' },
+      { name: 'Seated Cable Row', sets: '3', reps: '10–12' },
+      { name: 'Face Pulls', sets: '3', reps: '15–20' },
+      { name: 'Barbell Curl', sets: '3', reps: '8–10' },
+      { name: 'Hammer Curl', sets: '3', reps: '10–12' },
+    ]},
+  { day: 'WED', name: 'LEGS', tag: 'Quads · Hamstrings · Glutes · Calves', color: '#A78BFA',
+    exercises: [
+      { name: 'Barbell Back Squat', sets: '4', reps: '6–8' },
+      { name: 'Romanian Deadlift (RDL)', sets: '4', reps: '8–10' },
+      { name: 'Leg Press', sets: '3', reps: '10–12' },
+      { name: 'Leg Curl (Machine)', sets: '3', reps: '12–15' },
+      { name: 'Walking Lunges', sets: '3', reps: '12/leg' },
+      { name: 'Seated Calf Raises', sets: '4', reps: '15–20' },
+      { name: 'Standing Calf Raises', sets: '4', reps: '12–15' },
+    ]},
+  { day: 'THU', name: 'REST', tag: 'Active Recovery', color: '#555',
+    exercises: [
+      { name: '20–30 min walk / LISS cardio', sets: '—', reps: '—' },
+      { name: 'Foam rolling', sets: '—', reps: '15 min' },
+      { name: 'Mobility work', sets: '—', reps: '15 min' },
+    ]},
+  { day: 'FRI', name: 'PUSH', tag: 'Chest · Shoulders · Triceps (Volume)', color: '#FF5252',
+    exercises: [
+      { name: 'Incline Barbell Press', sets: '4', reps: '8–10' },
+      { name: 'Flat DB Press', sets: '4', reps: '10–12' },
+      { name: 'Machine Chest Press', sets: '3', reps: '12–15' },
+      { name: 'Arnold Press', sets: '4', reps: '10–12' },
+      { name: 'Cable Lateral Raises', sets: '4', reps: '15–20' },
+      { name: 'Skull Crushers', sets: '3', reps: '10–12' },
+      { name: 'Diamond Push-Ups', sets: '3', reps: 'To failure' },
+    ]},
+  { day: 'SAT', name: 'PULL', tag: 'Back · Biceps (Volume)', color: '#4ECDC4',
+    exercises: [
+      { name: 'Chest-Supported DB Row', sets: '4', reps: '10–12' },
+      { name: 'Wide-Grip Lat Pulldown', sets: '4', reps: '10–12' },
+      { name: 'Single-Arm DB Row', sets: '3', reps: '10–12/side' },
+      { name: 'Straight-Arm Pulldown', sets: '3', reps: '15' },
+      { name: 'Rear Delt Fly', sets: '3', reps: '15–20' },
+      { name: 'Preacher Curl', sets: '3', reps: '10–12' },
+      { name: 'Cable Curl', sets: '3', reps: '12–15' },
+    ]},
+  { day: 'SUN', name: 'LEGS+ABS', tag: 'Hamstrings · Glutes · Abs (Volume)', color: '#A78BFA',
+    exercises: [
+      { name: 'Sumo Deadlift', sets: '4', reps: '8' },
+      { name: 'Hack Squat / Leg Press', sets: '4', reps: '10–12' },
+      { name: 'Nordic Curl / Lying Leg Curl', sets: '4', reps: '10–12' },
+      { name: 'Bulgarian Split Squat', sets: '3', reps: '10/leg' },
+      { name: 'Cable Crunch', sets: '4', reps: '15–20' },
+      { name: 'Hanging Leg Raise', sets: '3', reps: '15' },
+      { name: 'Plank', sets: '3', reps: '60 sec' },
+    ]},
+];
+
+const MEALS_BULK = [
+  { time: '7:00 AM', name: 'Pre-Workout Breakfast', cal: '620', items: ['5 whole eggs + 2 egg whites (scrambled)', '2 slices whole wheat toast', '1 banana', '1 glass whole milk'], macros: 'P: 42g · C: 65g · F: 22g' },
+  { time: '10:00 AM', name: 'Mid-Morning Snack', cal: '420', items: ['200g Greek yogurt (full fat)', '1 scoop whey protein mixed in', '30g mixed nuts', '1 apple'], macros: 'P: 38g · C: 35g · F: 14g' },
+  { time: '1:00 PM', name: 'Power Lunch', cal: '700', items: ['200g chicken breast (grilled)', '150g brown rice (cooked)', '200g broccoli + bell peppers (stir-fried in olive oil)', '1 tbsp olive oil'], macros: 'P: 52g · C: 78g · F: 18g' },
+  { time: '4:00 PM', name: 'Pre-Workout Fuel', cal: '430', items: ['1 scoop whey protein shake', '1 large banana', '1 tbsp peanut butter', '200ml oat milk'], macros: 'P: 30g · C: 55g · F: 10g' },
+  { time: '7:00 PM', name: 'Post-Workout Dinner', cal: '680', items: ['250g salmon or lean beef (grilled)', '200g sweet potato', 'Large green salad with olive oil dressing', '1 cup spinach sautéed in garlic'], macros: 'P: 52g · C: 65g · F: 22g' },
+  { time: '10:00 PM', name: 'Night Recovery', cal: '300', items: ['200g cottage cheese or paneer', '1 tbsp almond butter', '1 cup berries (optional)'], macros: 'P: 28g · C: 18g · F: 12g' },
+];
+const MEALS_SHRED = [
+  { time: '7:00 AM', name: 'Shred Breakfast', cal: '400', items: ['6 egg whites + 2 whole eggs (scrambled)', '1 slice Ezekiel bread', '½ avocado', 'Black coffee (no sugar)'], macros: 'P: 38g · C: 22g · F: 18g' },
+  { time: '10:00 AM', name: 'Lean Snack', cal: '270', items: ['1 scoop whey protein (water)', '10 almonds', '1 medium apple'], macros: 'P: 28g · C: 25g · F: 6g' },
+  { time: '1:00 PM', name: 'Shred Lunch', cal: '470', items: ['200g tuna / grilled chicken', '100g quinoa (cooked)', 'Large green salad (lemon juice dressing)', 'Unlimited cucumber, lettuce, tomato'], macros: 'P: 52g · C: 45g · F: 8g' },
+  { time: '4:00 PM', name: 'Pre-Workout', cal: '280', items: ['1 scoop whey + 1 scoop casein blend', '1 small banana', 'Black coffee or pre-workout'], macros: 'P: 32g · C: 28g · F: 4g' },
+  { time: '7:00 PM', name: 'Post-Workout Dinner', cal: '540', items: ['250g chicken breast or white fish', '100g brown rice or sweet potato', 'Steamed broccoli, zucchini', '1 tsp olive oil for cooking only'], macros: 'P: 55g · C: 55g · F: 10g' },
+  { time: '10:00 PM', name: 'Night Protein', cal: '240', items: ['200g cottage cheese', '½ tbsp flax seeds', '5 walnuts'], macros: 'P: 28g · C: 8g · F: 10g' },
+];
+
+const SUPPS = [
+  { icon: '💪', name: 'Whey Protein', dose: '2 scoops/day', timing: 'Post-workout + between meals', priority: 'ESSENTIAL', color: '#4ECDC4', why: 'Fast-digesting protein for muscle repair and hitting daily protein targets.' },
+  { icon: '⚡', name: 'Creatine Monohydrate', dose: '5g/day', timing: 'Any time (consistency matters)', priority: 'ESSENTIAL', color: '#FF5252', why: 'Most research-backed supplement. Increases ATP, strength, muscle volume, and recovery.' },
+  { icon: '🐟', name: 'Omega-3 Fish Oil', dose: '3–4g EPA/DHA', timing: 'With meals', priority: 'ESSENTIAL', color: '#F59E0B', why: 'Reduces inflammation, improves joint health under heavy training.' },
+  { icon: '☀️', name: 'Vitamin D3 + K2', dose: 'D3: 5,000 IU + K2: 100mcg', timing: 'Morning with fat', priority: 'ESSENTIAL', color: '#FBBF24', why: 'Boosts testosterone, immune function, bone density.' },
+  { icon: '🌙', name: 'Casein Protein', dose: '1 scoop before bed', timing: 'Before bed', priority: 'HIGH', color: '#A78BFA', why: 'Slow-digesting. Prevents muscle catabolism during the overnight fast.' },
+  { icon: '😴', name: 'Magnesium Glycinate', dose: '300–400mg', timing: 'Before bed', priority: 'HIGH', color: '#34D399', why: 'Deep sleep quality, muscle relaxation, reduces cortisol.' },
+  { icon: '☕', name: 'Caffeine / Pre-Workout', dose: '150–200mg caffeine', timing: '30–45 min pre-workout', priority: 'MODERATE', color: '#F97316', why: 'Increases strength output and focus. Cycle off weekends.' },
+  { icon: '💊', name: 'Multivitamin', dose: '1 tablet daily', timing: 'Morning with food', priority: 'MODERATE', color: '#60A5FA', why: 'Insurance for micronutrient gaps. Zinc, B-vitamins for testosterone & energy.' },
+];
+
+// ===== INIT =====
+async function init() {
+  appData = await fetch(`${API}/data`).then(r => r.json());
+  setDefaultDates();
+  loadSettings();
+  renderAll();
+}
+
+function setDefaultDates() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('wDate').value = today;
+  document.getElementById('wkDate').value = today;
+}
+
+function renderAll() {
+  renderDashboard();
+  renderWeightPage();
+  renderWorkoutPage();
+  renderMilestones();   // progress charts render on tab click only (avoids hidden canvas crash)
+  renderPlanPage();
+  renderDietPage();
+  renderSuppsPage();
+  renderNotes();
+}
+
+// ===== NAVIGATION =====
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    item.classList.add('active');
+    document.getElementById('page-' + item.dataset.page).classList.add('active');
+    if (item.dataset.page === 'progress') renderProgressCharts();
+  });
+});
+
+// ===== HELPERS =====
+function bmiCategory(bmi) {
+  if (bmi < 18.5) return { label: 'UNDERWEIGHT', color: '#60A5FA' };
+  if (bmi < 25) return { label: 'NORMAL', color: '#4ECDC4' };
+  if (bmi < 30) return { label: 'OVERWEIGHT', color: '#E8FF3B' };
+  if (bmi < 35) return { label: 'OBESE I', color: '#FF9F40' };
+  return { label: 'OBESE II', color: '#FF5252' };
+}
+function bmiPercent(bmi) {
+  const min = 16, max = 40;
+  return Math.min(100, Math.max(0, ((bmi - min) / (max - min)) * 100));
+}
+function calcBMI(weight) {
+  const h = appData.profile.heightCm / 100;
+  return parseFloat((weight / (h * h)).toFixed(1));
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+function formatDate(d) {
+  return new Date(d + 'T12:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function getWeekNumber(d) {
+  const date = new Date(d);
+  const startOfYear = new Date(date.getFullYear(), 0, 1);
+  return Math.ceil(((date - startOfYear) / 86400000 + startOfYear.getDay() + 1) / 7);
+}
+function getPhase(programStart) {
+  if (!programStart) return null;
+  const days = Math.floor((new Date() - new Date(programStart)) / 86400000);
+  if (days < 0) return null;
+  if (days < 60) return { num: 1, name: 'FOUNDATION', color: '#4ECDC4', cal: '3,000 kcal', months: 'Month 1–2', days };
+  if (days < 120) return { num: 2, name: 'HYPERTROPHY', color: '#FF5252', cal: '3,200 kcal', months: 'Month 3–4', days };
+  if (days < 180) return { num: 3, name: 'SHRED', color: '#E8FF3B', cal: '2,400 kcal', months: 'Month 5–6', days };
+  return { num: 4, name: 'COMPLETE', color: '#A78BFA', cal: '—', months: 'Done!', days };
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const d = appData;
+  const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  document.getElementById('dashDate').textContent = `TODAY — ${today.toUpperCase()}`;
+
+  const phase = getPhase(d.profile.programStart);
+  const pill = document.getElementById('dashPhasePill');
+  const phaseLabel = document.getElementById('dashPhaseLabel');
+  if (phase) {
+    pill.style.background = `${phase.color}22`;
+    pill.style.color = phase.color;
+    phaseLabel.textContent = `PHASE ${phase.num}: ${phase.name} — DAY ${phase.days + 1}`;
+  }
+
+  // Latest weight
+  const latest = d.weightLog.length ? d.weightLog[d.weightLog.length - 1] : null;
+  const prev = d.weightLog.length > 1 ? d.weightLog[d.weightLog.length - 2] : null;
+  document.getElementById('d-weight').textContent = latest ? latest.weight : '—';
+  document.getElementById('d-bmi').textContent = latest ? latest.bmi : '—';
+  const bmiCat = latest ? bmiCategory(latest.bmi) : null;
+  document.getElementById('d-bmi-cat').textContent = bmiCat ? bmiCat.label : '—';
+
+  const wDelta = document.getElementById('d-weight-delta');
+  if (latest && prev) {
+    const diff = (latest.weight - prev.weight).toFixed(1);
+    const sign = diff > 0 ? '+' : '';
+    wDelta.textContent = `${sign}${diff} kg from last entry`;
+    wDelta.style.color = diff < 0 ? '#4ECDC4' : diff > 0 ? '#FF5252' : '#888';
+  } else {
+    wDelta.textContent = latest ? `Logged ${formatDate(latest.date)}` : 'Log your weight →';
+  }
+
+  // Sidebar
+  document.getElementById('sb-weight').textContent = latest ? `${latest.weight} kg` : '— kg';
+  document.getElementById('sb-bmi').textContent = latest ? latest.bmi : '—';
+  document.getElementById('sb-workouts').textContent = d.workoutLog.length;
+
+  // Streak (consecutive days with workout)
+  const sortedWk = [...d.workoutLog].sort((a, b) => new Date(b.date) - new Date(a.date));
+  let streak = 0;
+  let checkDate = new Date(); checkDate.setHours(0, 0, 0, 0);
+  for (const wk of sortedWk) {
+    const wkDate = new Date(wk.date + 'T00:00:00');
+    const diff = Math.floor((checkDate - wkDate) / 86400000);
+    if (diff <= 1) { streak++; checkDate = wkDate; }
+    else break;
+  }
+  document.getElementById('d-streak').textContent = streak;
+
+  // This week
+  const weekStart = new Date(); weekStart.setDate(weekStart.getDate() - weekStart.getDay() + 1);
+  const thisWeek = d.workoutLog.filter(w => new Date(w.date) >= weekStart && WORKOUT_DAYS[WORKOUT_DAYS.findIndex(wd => wd.day === w.day)]?.name !== 'REST');
+  document.getElementById('d-week').textContent = `${thisWeek.length}/6`;
+
+  // Today's workout
+  const todayDayIdx = (new Date().getDay() + 6) % 7; // 0=Mon
+  const todayWD = WORKOUT_DAYS[todayDayIdx];
+  const todayWkLog = d.workoutLog.find(w => w.date === new Date().toISOString().split('T')[0]);
+  const twb = document.getElementById('todayWorkoutBlock');
+  if (todayWkLog) {
+    const done = todayWkLog.exercises.filter(Boolean).length;
+    twb.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="width:10px;height:10px;background:var(--teal);border-radius:50%"></div><span style="color:var(--teal);font-weight:700;letter-spacing:2px;font-size:11px">COMPLETED ✓</span></div><div style="font-family:var(--font-display);font-size:22px;color:${todayWD.color}">${todayWD.name}</div><div style="color:var(--muted);font-size:11px;margin-top:4px">${todayWD.tag}</div><div style="margin-top:8px;font-size:12px">${done} / ${todayWD.exercises.length} exercises · ${todayWkLog.duration} min</div>`;
+  } else {
+    twb.innerHTML = `<div style="font-family:var(--font-display);font-size:22px;color:${todayWD.color};margin-bottom:4px">${todayWD.name}</div><div style="color:var(--muted);font-size:11px;margin-bottom:12px">${todayWD.tag}</div><div style="font-size:11px;color:var(--muted);margin-bottom:12px">${todayWD.exercises.length} exercises planned</div><button class="btn btn-ghost btn-sm" onclick="navTo('workout')">LOG SESSION →</button>`;
+  }
+
+  // Program progress
+  const ppb = document.getElementById('programProgressBlock');
+  if (phase) {
+    const pct = Math.min(100, ((phase.days) / 180) * 100).toFixed(0);
+    ppb.innerHTML = `
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:11px;color:${phase.color}">${phase.name}</span><span style="font-size:11px;color:var(--muted)">Day ${phase.days + 1} / 180</span></div>
+      <div class="progress-bar-wrap" style="margin-bottom:12px"><div class="progress-bar-fill" style="width:${pct}%;background:${phase.color}"></div></div>
+      <div style="font-size:11px;color:var(--muted)">Total workouts: ${d.workoutLog.length} &nbsp;·&nbsp; ${pct}% complete</div>`;
+  } else {
+    ppb.innerHTML = `<div style="color:var(--muted);font-size:12px">Set your program start date in <button class="btn btn-ghost btn-sm" onclick="navTo('settings')">Settings →</button></div>`;
+  }
+
+  // Streak heatmap
+  buildStreakGrid();
+
+  // Mini chart
+  buildMiniChart();
+}
+
+function buildStreakGrid() {
+  const grid = document.getElementById('streakGrid');
+  grid.innerHTML = '';
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const wkDates = new Set(appData.workoutLog.map(w => w.date));
+  const todayStr = today.toISOString().split('T')[0];
+  for (let i = 59; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const ds = d.toISOString().split('T')[0];
+    const dot = document.createElement('div');
+    dot.className = 'streak-dot' + (wkDates.has(ds) ? ' workout' : '') + (ds === todayStr ? ' today' : '');
+    dot.title = ds;
+    grid.appendChild(dot);
+  }
+}
+
+function buildMiniChart() {
+  const ctx = document.getElementById('miniWeightChart');
+  const data = appData.weightLog;
+  const empty = document.getElementById('miniChartEmpty');
+  if (data.length < 2) { empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  if (miniChart) miniChart.destroy();
+  miniChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: data.map(d => d.date.slice(5)),
+      datasets: [{ data: data.map(d => d.weight), borderColor: '#E8FF3B', backgroundColor: 'rgba(232,255,59,.05)', tension: 0.4, pointRadius: 2, borderWidth: 2 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#555', font: { size: 10 } }, grid: { color: '#1a1a1a' } }, y: { ticks: { color: '#555', font: { size: 10 } }, grid: { color: '#1a1a1a' } } } }
+  });
+}
+
+// ===== WEIGHT PAGE =====
+function renderWeightPage() {
+  const d = appData;
+  // Weight input live BMI
+  document.getElementById('wWeight').addEventListener('input', function() {
+    const w = parseFloat(this.value);
+    if (!w) { document.getElementById('bmiPreview').style.display = 'none'; return; }
+    const bmi = calcBMI(w);
+    const cat = bmiCategory(bmi);
+    document.getElementById('bmiPreview').style.display = 'flex';
+    document.getElementById('bmiNum').textContent = bmi;
+    document.getElementById('bmiNum').style.color = cat.color;
+    document.getElementById('bmiCat').textContent = cat.label;
+    document.getElementById('bmiMarker').style.left = bmiPercent(bmi) + '%';
+  });
+
+  renderWeightTable();
+  renderCurrentWeightStats();
+}
+
+function renderWeightTable() {
+  const tbody = document.getElementById('weightTable');
+  const log = [...appData.weightLog].reverse();
+  if (!log.length) { tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:24px">No entries yet</td></tr>'; return; }
+  tbody.innerHTML = log.map(e => {
+    const cat = bmiCategory(e.bmi);
+    return `<tr>
+      <td>${formatDate(e.date)}</td>
+      <td style="font-weight:700;font-size:16px">${e.weight} kg</td>
+      <td style="color:${cat.color};font-weight:700">${e.bmi}</td>
+      <td><span class="badge" style="background:${cat.color}22;color:${cat.color}">${cat.label}</span></td>
+      <td style="color:var(--muted)">${e.notes || '—'}</td>
+      <td><button class="btn btn-red" onclick="deleteWeight(${e.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderCurrentWeightStats() {
+  const log = appData.weightLog;
+  const cws = document.getElementById('currentWeightStats');
+  const wc = document.getElementById('weightChange');
+  if (!log.length) { cws.innerHTML = '<span style="color:var(--muted)">No entries yet.</span>'; wc.innerHTML = '<span style="color:var(--muted)">Log at least 2 entries.</span>'; return; }
+  const latest = log[log.length - 1];
+  const cat = bmiCategory(latest.bmi);
+  cws.innerHTML = `
+    <div style="margin-bottom:12px">
+      <div style="font-family:var(--font-display);font-size:36px;color:var(--accent)">${latest.weight} kg</div>
+      <div style="font-size:10px;color:var(--muted);letter-spacing:2px">AS OF ${formatDate(latest.date).toUpperCase()}</div>
+    </div>
+    <div style="margin-bottom:8px">
+      <span style="font-size:24px;font-family:var(--font-display);color:${cat.color}">${latest.bmi}</span>
+      <span style="margin-left:8px;font-size:11px;color:${cat.color}">${cat.label}</span>
+    </div>`;
+
+  if (log.length >= 2) {
+    const first = log[0];
+    const diff = (latest.weight - first.weight).toFixed(1);
+    const sign = diff > 0 ? '+' : '';
+    const color = diff < 0 ? '#4ECDC4' : diff > 0 ? '#FF5252' : '#888';
+    wc.innerHTML = `
+      <div style="font-family:var(--font-display);font-size:32px;color:${color}">${sign}${diff} kg</div>
+      <div style="font-size:10px;color:var(--muted);letter-spacing:2px;margin-bottom:8px">SINCE ${formatDate(first.date).toUpperCase()}</div>
+      <div style="font-size:11px;color:var(--muted)">Start: ${first.weight} kg &nbsp;→&nbsp; Now: ${latest.weight} kg</div>
+      <div style="font-size:11px;color:var(--muted)">Target: ${appData.profile.targetWeight} kg &nbsp;(${(latest.weight - appData.profile.targetWeight).toFixed(1)} kg to go)</div>`;
+  }
+}
+
+async function logWeight() {
+  const date = document.getElementById('wDate').value;
+  const weight = parseFloat(document.getElementById('wWeight').value);
+  const notes = document.getElementById('wNotes').value;
+  if (!date || !weight) { toast('Please enter date and weight'); return; }
+  await fetch(`${API}/weight`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date, weight, notes }) });
+  appData = await fetch(`${API}/data`).then(r => r.json());
+  document.getElementById('wWeight').value = '';
+  document.getElementById('wNotes').value = '';
+  document.getElementById('bmiPreview').style.display = 'none';
+  renderAll();
+  toast('⚖️ Weight logged!');
+}
+
+async function deleteWeight(id) {
+  await fetch(`${API}/weight/${id}`, { method: 'DELETE' });
+  appData = await fetch(`${API}/data`).then(r => r.json());
+  renderAll();
+  toast('Entry deleted');
+}
+
+// ===== WORKOUT PAGE =====
+function renderWorkoutPage() {
+  const btns = document.getElementById('daySelectorBtns');
+  btns.innerHTML = WORKOUT_DAYS.map((w, i) => {
+    const done = appData.workoutLog.some(wl => wl.day === w.day && wl.date === new Date().toISOString().split('T')[0]);
+    return `<button class="day-btn ${activeWorkoutDay === i ? 'active' : ''} ${done ? 'done' : ''}" onclick="selectWorkoutDay(${i})">${w.day}</button>`;
+  }).join('');
+  renderExerciseList();
+  renderWorkoutTable();
+}
+
+function selectWorkoutDay(idx) {
+  activeWorkoutDay = idx;
+  checkedExercises = {};
+  renderWorkoutPage();
+}
+
+function renderExerciseList() {
+  const day = WORKOUT_DAYS[activeWorkoutDay];
+  const meta = document.getElementById('workoutDayMeta');
+  meta.innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="font-family:var(--font-display);font-size:24px;color:${day.color}">${day.name}</div><span style="font-size:11px;color:var(--muted);letter-spacing:1px">${day.tag}</span></div>`;
+  const list = document.getElementById('exerciseList');
+  list.innerHTML = day.exercises.map((ex, i) => `
+    <div class="exercise-item ${checkedExercises[i] ? 'checked' : ''}" onclick="toggleExercise(${i})">
+      <div class="exercise-check"><span class="exercise-check-mark">✓</span></div>
+      <div class="exercise-name">${ex.name}</div>
+      <div class="exercise-meta">${ex.sets}×${ex.reps}</div>
+    </div>`).join('');
+}
+
+function toggleExercise(idx) {
+  checkedExercises[idx] = !checkedExercises[idx];
+  renderExerciseList();
+}
+
+async function logWorkout() {
+  const day = WORKOUT_DAYS[activeWorkoutDay];
+  const date = document.getElementById('wkDate').value;
+  const duration = document.getElementById('wkDuration').value;
+  const notes = document.getElementById('wkNotes').value;
+  const exercises = day.exercises.map((ex, i) => checkedExercises[i] ? ex.name : null);
+  const done = exercises.filter(Boolean).length;
+  if (!done) { toast('Check off at least one exercise!'); return; }
+  await fetch(`${API}/workout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date, day: day.day, exercises, duration, notes }) });
+  appData = await fetch(`${API}/data`).then(r => r.json());
+  checkedExercises = {};
+  document.getElementById('wkNotes').value = '';
+  renderAll();
+  toast(`🏋️ Session saved! ${done}/${day.exercises.length} exercises`);
+}
+
+function renderWorkoutTable() {
+  const tbody = document.getElementById('workoutTable');
+  const log = [...appData.workoutLog].reverse().slice(0, 20);
+  if (!log.length) { tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:24px">No sessions logged yet</td></tr>'; return; }
+  tbody.innerHTML = log.map(w => {
+    const day = WORKOUT_DAYS.find(d => d.day === w.day);
+    const done = w.exercises.filter(Boolean).length;
+    const total = w.exercises.length;
+    return `<tr>
+      <td>${formatDate(w.date)}</td>
+      <td><span style="color:${day?.color || '#888'};font-weight:700">${w.day} — ${day?.name || w.day}</span></td>
+      <td><div class="progress-bar-wrap" style="width:80px;display:inline-block;margin-right:6px"><div class="progress-bar-fill" style="width:${(done/total)*100}%;background:var(--teal)"></div></div>${done}/${total}</td>
+      <td>${w.duration} min</td>
+      <td style="color:var(--muted)">${w.notes || '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ===== PROGRESS CHARTS =====
+function renderProgressPage() {
+  renderProgressCharts();
+  renderMilestones();
+}
+
+function renderProgressCharts() {
+  const wLog = appData.weightLog;
+  const wc = document.getElementById('weightChart');
+  const bc = document.getElementById('bmiChart');
+  const wEmpty = document.getElementById('weightChartEmpty');
+  const bEmpty = document.getElementById('bmiChartEmpty');
+
+  if (wLog.length >= 2) {
+    wEmpty.style.display = 'none'; bEmpty.style.display = 'none';
+    if (weightChart) weightChart.destroy();
+    weightChart = new Chart(wc, {
+      type: 'line',
+      data: { labels: wLog.map(d => d.date.slice(5)), datasets: [
+        { label: 'Weight', data: wLog.map(d => d.weight), borderColor: '#E8FF3B', backgroundColor: 'rgba(232,255,59,.07)', tension: 0.4, pointRadius: 3, borderWidth: 2 },
+        { label: 'Target', data: wLog.map(() => appData.profile.targetWeight), borderColor: '#4ECDC4', borderDash: [5, 5], pointRadius: 0, borderWidth: 1 }
+      ]},
+      options: chartOpts('Weight (kg)')
+    });
+    if (bmiChart) bmiChart.destroy();
+    bmiChart = new Chart(bc, {
+      type: 'line',
+      data: { labels: wLog.map(d => d.date.slice(5)), datasets: [
+        { label: 'BMI', data: wLog.map(d => d.bmi), borderColor: '#A78BFA', backgroundColor: 'rgba(167,139,250,.07)', tension: 0.4, pointRadius: 3, borderWidth: 2 },
+        { label: 'Normal', data: wLog.map(() => 24.9), borderColor: '#4ECDC4', borderDash: [5, 5], pointRadius: 0, borderWidth: 1 }
+      ]},
+      options: chartOpts('BMI')
+    });
+  } else { wEmpty.style.display = 'block'; bEmpty.style.display = 'block'; }
+
+  // Workout frequency
+  const freqCtx = document.getElementById('workoutFreqChart');
+  const weeks = {};
+  appData.workoutLog.forEach(w => {
+    const wk = `W${getWeekNumber(w.date)}`;
+    weeks[wk] = (weeks[wk] || 0) + 1;
+  });
+  const weekLabels = Object.keys(weeks).slice(-8);
+  const weekVals = weekLabels.map(k => weeks[k]);
+  if (freqChart) freqChart.destroy();
+  freqChart = new Chart(freqCtx, {
+    type: 'bar',
+    data: { labels: weekLabels, datasets: [{ data: weekVals, backgroundColor: 'rgba(78,205,196,.6)', borderColor: '#4ECDC4', borderWidth: 1 }] },
+    options: { ...chartOpts('Sessions'), plugins: { legend: { display: false } } }
+  });
+}
+
+function chartOpts(label) {
+  return {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1a1a1a', titleColor: '#E8FF3B', bodyColor: '#ccc', borderColor: '#333', borderWidth: 1 } },
+    scales: {
+      x: { ticks: { color: '#555', font: { size: 10, family: 'DM Mono' } }, grid: { color: '#1a1a1a' } },
+      y: { ticks: { color: '#555', font: { size: 10, family: 'DM Mono' } }, grid: { color: '#1a1a1a' } }
+    }
+  };
+}
+
+function renderMilestones() {
+  const d = appData;
+  const milestones = [];
+  if (d.workoutLog.length >= 1) milestones.push({ icon: '🏆', text: 'First workout logged!', done: true });
+  if (d.workoutLog.length >= 10) milestones.push({ icon: '🔥', text: '10 sessions done', done: true });
+  if (d.workoutLog.length >= 25) milestones.push({ icon: '💪', text: '25 sessions — 1 month!', done: true });
+  if (d.workoutLog.length >= 50) milestones.push({ icon: '⚡', text: '50 sessions — halfway!', done: true });
+  if (d.workoutLog.length >= 100) milestones.push({ icon: '👑', text: '100 sessions — LEGEND!', done: true });
+  else milestones.push({ icon: '👑', text: `100 sessions (${100 - d.workoutLog.length} left)`, done: false });
+
+  const wLog = d.weightLog;
+  if (wLog.length >= 2) {
+    const diff = wLog[0].weight - wLog[wLog.length - 1].weight;
+    if (diff >= 1) milestones.push({ icon: '📉', text: `Lost ${diff.toFixed(1)} kg since start`, done: true });
+    if (diff >= 5) milestones.push({ icon: '🎯', text: '5+ kg lost — incredible!', done: true });
+  }
+
+  const mb = document.getElementById('milestonesBlock');
+  if (!milestones.length) { mb.textContent = 'Start training to unlock milestones!'; return; }
+  mb.innerHTML = milestones.map(m => `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:18px">${m.icon}</span>
+      <span style="color:${m.done ? 'var(--text)' : 'var(--muted)'};">${m.text}</span>
+      ${m.done ? '<span style="margin-left:auto;color:var(--teal);font-size:10px">✓ DONE</span>' : ''}
+    </div>`).join('');
+}
+
+// ===== PLAN PAGE =====
+function renderPlanPage() {
+  const acc = document.getElementById('planWorkoutAccordion');
+  acc.innerHTML = WORKOUT_DAYS.map((day, i) => `
+    <div class="card" style="margin-bottom:10px;border-left:4px solid ${day.color}">
+      <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="toggleAccordion('acc${i}')">
+        <div>
+          <span style="font-size:10px;color:${day.color};letter-spacing:2px;margin-right:10px">${day.day}</span>
+          <span style="font-family:var(--font-display);font-size:18px">${day.name}</span>
+          <span style="font-size:11px;color:var(--muted);margin-left:10px">${day.tag}</span>
+        </div>
+        <span style="color:var(--muted);font-size:18px" id="acc${i}arrow">▾</span>
+      </div>
+      <div id="acc${i}" style="display:none;margin-top:14px">
+        ${day.exercises.map(ex => `<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)"><span>${ex.name}</span><span style="color:var(--muted);font-size:12px">${ex.sets} × ${ex.reps}</span></div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+function toggleAccordion(id) {
+  const el = document.getElementById(id);
+  const arrow = document.getElementById(id + 'arrow');
+  const show = el.style.display === 'none';
+  el.style.display = show ? 'block' : 'none';
+  arrow.textContent = show ? '▴' : '▾';
+}
+
+// ===== DIET PAGE =====
+function renderDietPage() { switchMealPhase(activeMealPhase); }
+function switchMealPhase(phase) {
+  activeMealPhase = phase;
+  const meals = phase === 'bulk' ? MEALS_BULK : MEALS_SHRED;
+  const macros = phase === 'bulk'
+    ? { cal: '~3,000–3,200 kcal', P: '190g', C: '340g', F: '85g' }
+    : { cal: '~2,400 kcal', P: '210g', C: '200g', F: '70g' };
+
+  document.querySelector('[onclick="switchMealPhase(\'bulk\')"]').className = `btn btn-sm ${phase === 'bulk' ? 'btn-accent' : 'btn-ghost'}`;
+  document.getElementById('shredBtn').className = `btn btn-sm ${phase === 'shred' ? 'btn-accent' : 'btn-ghost'}`;
+
+  document.getElementById('mealPlanContent').innerHTML = `
+    <div class="grid4" style="margin-bottom:16px">
+      <div class="stat-box accent"><div class="stat-val accent" style="font-size:18px">${macros.cal}</div><div class="stat-label">CALORIES</div></div>
+      <div class="stat-box teal"><div class="stat-val teal" style="font-size:24px">${macros.P}</div><div class="stat-label">PROTEIN</div></div>
+      <div class="stat-box red"><div class="stat-val red" style="font-size:24px">${macros.C}</div><div class="stat-label">CARBS</div></div>
+      <div class="stat-box purple"><div class="stat-val purple" style="font-size:24px">${macros.F}</div><div class="stat-label">FATS</div></div>
+    </div>
+    ${meals.map(m => `
+      <div class="card" style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <div><span style="font-size:10px;color:var(--accent);letter-spacing:2px;margin-right:10px">${m.time}</span><span style="font-weight:700;font-size:14px">${m.name}</span></div>
+          <span style="color:var(--teal);font-weight:700">${m.cal} kcal</span>
+        </div>
+        <ul style="padding-left:16px;color:#bbb">
+          ${m.items.map(item => `<li style="margin-bottom:3px;font-size:12px">${item}</li>`).join('')}
+        </ul>
+        <div style="margin-top:8px;font-size:10px;color:var(--muted);border-top:1px solid var(--border);padding-top:8px">${m.macros}</div>
+      </div>`).join('')}`;
+}
+
+// ===== SUPPLEMENTS PAGE =====
+function renderSuppsPage() {
+  const priorityOrder = { ESSENTIAL: 0, HIGH: 1, MODERATE: 2 };
+  document.getElementById('suppContent').innerHTML = SUPPS.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]).map(s => `
+    <div class="card" style="margin-bottom:10px;border-left:4px solid ${s.color}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:6px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:22px">${s.icon}</span>
+          <div>
+            <div style="font-size:14px;font-weight:700">${s.name}</div>
+            <div style="font-size:10px;color:${s.color};letter-spacing:2px">${s.priority === 'ESSENTIAL' ? '★★★' : s.priority === 'HIGH' ? '★★' : '★'} ${s.priority}</div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:13px;font-weight:700;color:var(--text)">${s.dose}</div>
+          <div style="font-size:10px;color:var(--muted)">${s.timing}</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--muted)">${s.why}</div>
+    </div>`).join('');
+}
+
+// ===== NOTES =====
+function renderNotes() {
+  const list = document.getElementById('notesList');
+  const notes = appData.notes;
+  if (!notes.length) { list.innerHTML = '<div style="color:var(--muted);padding:20px;text-align:center">No notes yet</div>'; return; }
+  list.innerHTML = notes.map(n => `
+    <div class="note-item">
+      <div class="note-text">${n.text}</div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+        <div class="note-date">${formatDate(n.date)}</div>
+        <button class="btn btn-red" onclick="deleteNote(${n.id})">✕</button>
+      </div>
+    </div>`).join('');
+}
+async function addNote() {
+  const text = document.getElementById('noteText').value.trim();
+  if (!text) return;
+  await fetch(`${API}/note`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+  appData = await fetch(`${API}/data`).then(r => r.json());
+  document.getElementById('noteText').value = '';
+  renderNotes();
+  toast('📝 Note saved!');
+}
+async function deleteNote(id) {
+  await fetch(`${API}/note/${id}`, { method: 'DELETE' });
+  appData = await fetch(`${API}/data`).then(r => r.json());
+  renderNotes();
+}
+
+// ===== SETTINGS =====
+function loadSettings() {
+  const p = appData.profile;
+  if (p.name) document.getElementById('sName').value = p.name;
+  if (p.heightCm) document.getElementById('sHeight').value = p.heightCm;
+  if (p.age) document.getElementById('sAge').value = p.age;
+  if (p.startWeight) document.getElementById('sStartWeight').value = p.startWeight;
+  if (p.targetWeight) document.getElementById('sTargetWeight').value = p.targetWeight;
+  if (p.programStart) document.getElementById('sProgramStart').value = p.programStart;
+}
+async function saveSettings() {
+  const profile = {
+    name: document.getElementById('sName').value,
+    heightCm: parseFloat(document.getElementById('sHeight').value),
+    age: parseInt(document.getElementById('sAge').value),
+    startWeight: parseFloat(document.getElementById('sStartWeight').value),
+    targetWeight: parseFloat(document.getElementById('sTargetWeight').value),
+    programStart: document.getElementById('sProgramStart').value,
+  };
+  await fetch(`${API}/profile`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(profile) });
+  appData = await fetch(`${API}/data`).then(r => r.json());
+  renderAll();
+  toast('✅ Settings saved!');
+}
+
+function navTo(page) {
+  document.querySelectorAll('.nav-item').forEach(n => { if (n.dataset.page === page) n.click(); });
+}
+
+// ===== AUTO-SELECT TODAY'S DAY =====
+window.addEventListener('load', () => {
+  activeWorkoutDay = (new Date().getDay() + 6) % 7;
+  init();
+});
+</script>
+</body>
+</html>
