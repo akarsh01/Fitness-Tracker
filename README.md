@@ -1,36 +1,46 @@
-# 🏋️ IRON LOG — 6-Month Fitness Tracker
+# 🏋️ IRON LOG Fitness Tracker
 
-Your personal fitness tracking app. Runs locally, saves all data to `data/progress.json`.
+A comprehensive personal fitness tracking web application that allows you to log workouts, track your weight, and calculate your BMI directly on your local machine.
+
+![Fitness Tracker Demo](demo.webp)
+
+## Overview
+
+Iron Log is a self-hosted web application tailored for detailed fitness tracking over a 6-month period. All of your personal metrics, dietary details, and workout logs remain local and private, saved securely as JSON data. 
+
+## Features
+
+* **Dashboard**: View live statistics including your current weight, active BMI, daily log streaks, and workout sessions completed this week.
+* **Weight and BMI Tracking**: Keep a daily log of your weight. The application will automatically calculate your BMI and display it using a visual gauge.
+* **Workout Log**: Stay on track with daily exercises. Check off specific movements according to a Push, Pull, Legs split, and add personal notes on your performance.
+* **Progress Visualization**: View dynamic charts illustrating your weight changes and workout frequency over time.
+* **Diet and Supplement Plans**: Reference integrated meal and supplement protocols for different phases (Bulk or Shred).
+* **Notes**: Keep a personal journal of your journey, energy levels, and personal records.
+* **Settings**: Configure your profile, height, and target goals.
 
 ## Quick Start
 
-```bash
-# 1. Install dependencies (already done)
-npm install
+Follow these steps to run the application locally on your machine.
 
-# 2. Start the server
-node server.js
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/akarsh01/Fitness-Tracker.git
+   cd Fitness-Tracker
+   ```
 
-# 3. Open in browser
-http://localhost:3000
-```
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-## Features
-- **Dashboard** — Live stats: weight, BMI, streak, this week's sessions
-- **Weight & BMI** — Log weight daily, auto-calculates BMI with visual gauge
-- **Workout Log** — Check off exercises per PPL session, track duration + notes
-- **Progress** — Charts for weight/BMI over time + workout frequency
-- **Plan** — Full 6-month roadmap reference
-- **Diet** — Bulk & shred meal plans with macros
-- **Supplements** — Ranked supplement stack
-- **Notes** — Journal your journey
-- **Settings** — Set your profile, height, program start date
+3. **Start the local server:**
+   ```bash
+   npm start
+   ```
+
+4. **Access the Application:**
+   Open your browser and navigate to `http://localhost:3000`.
 
 ## Data Storage
-All data is saved in `data/progress.json` — back this file up!
 
-## Your Program
-- Height: 177.8 cm | Start weight: 85 kg | Age: 29
-- Phase 1–2 (Month 1–2): Foundation — 3,000 kcal lean bulk
-- Phase 2–3 (Month 3–4): Hypertrophy — 3,200 kcal aggressive bulk  
-- Phase 3 (Month 5–6): Shred — 2,400 kcal cut
+Your profile, history, and notes are saved entirely locally in the `progress.json` file in the root directory. Make sure to back up this file to ensure you do not lose your historical data.
